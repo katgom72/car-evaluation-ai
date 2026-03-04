@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Klasyfikacji Samochodów AI</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --bg: #f8f9fa;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 600px; 
+            margin: 20px auto; 
+            padding: 20px; 
+            background-color: var(--bg);
+            color: var(--primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 20px;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .description { font-size: 0.9em; color: #666; margin-top: 10px; }
+
+        .info-section {
+            background: #e8f4fd;
+            padding: 15px;
+            border-left: 5px solid var(--accent);
+            margin-bottom: 25px;
+            font-size: 0.85em;
+        }
+
+        label { display: block; margin-top: 15px; font-weight: 600; font-size: 0.9em; }
+        
+        select { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 5px; 
+            border-radius: 8px; 
+            border: 1px solid #ddd; 
+            background: #fff;
+            font-size: 14px;
+        }
+
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            margin-top: 30px; 
+            background-color: var(--accent); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold;
+            transition: 0.3s; 
+        }
+
+        button:hover { background-color: #2980b9; transform: translateY(-2px); }
+
+        #result { 
+            margin-top: 25px; 
+            padding: 20px; 
+            text-align: center; 
+            font-weight: bold; 
+            border-radius: 8px; 
+            background: #fff;
+            border: 2px solid var(--success);
+            color: var(--success);
+            display: none;
+            font-size: 1.2em;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Inteligentny Doradca Samochodowy</h1>
+        <p class="description">Projekt oparty na modelu Machine Learning szkolonym na danych UCI Car Evaluation.</p>
+    </header>
+
+    <div class="info-section">
+        <strong>O co chodzi?</strong> Model analizuje parametry techniczne i cenowe, aby ocenić, czy dany samochód jest dobrą ofertą. 
+        Każdy z nas inaczej postrzega "wysoką cenę" czy "bezpieczne auto". Nasza sztuczna inteligencja analizuje Twoje własne odczucia.
+        Wybierz parametry tak, jak Ty je postrzegasz. Model porówna Twój punkt widzenia z tysiącami innych opinii i 
+        podpowie, do której kategorii klasyfikuje się dany pojazd: słaby, akceptowalny, dobry lub bardzo dobry.
+    </div>
+
+    <form id="carForm">
+        <label title="Cena zakupu auta">Cena zakupu:</label>
+        <select id="buying">
+            <option value="vhigh">Bardzo wysoka</option>
+            <option value="high">Wysoka</option>
+            <option value="med">Średnia</option>
+            <option value="low">Niska</option>
+        </select>
+
+        <label title="Koszty bieżącej eksploatacji">Koszty utrzymania:</label>
+        <select id="maint">
+            <option value="vhigh">Bardzo wysokie</option>
+            <option value="high">Wysokie</option>
+            <option value="med">Średnie</option>
+            <option value="low">Niskie</option>
+        </select>
+
+        <label>Liczba drzwi:</label>
+        <select id="doors">
+            <option value="2">2 drzwi</option>
+            <option value="3">3 drzwi</option>
+            <option value="4">4 drzwi</option>
+            <option value="5more">5 i więcej</option>
+        </select>
+
+        <label>Pojemność osób:</label>
+        <select id="persons">
+            <option value="2">2-osobowy</option>
+            <option value="4">4-osobowy</option>
+            <option value="more">Więcej osób</option>
+        </select>
+
+        <label>Wielkość bagażnika:</label>
+        <select id="lug_boot">
+            <option value="small">Mały</option>
+            <option value="med">Średni</option>
+            <option value="big">Duży</option>
+        </select>
+
+        <label>Poziom bezpieczeństwa:</label>
+        <select id="safety">
+            <option value="low">Niski</option>
+            <option value="med">Średni</option>
+            <option value="high">Wysoki</option>
+        </select>
+        
+        <button type="submit">ANALIZUJ SAMOCHÓD</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    document.getElementById('carForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = "block";
+        resultDiv.style.borderColor = "#3498db";
+        resultDiv.style.color = "#3498db";
+        resultDiv.innerText = "🤖 AI analizuje dane...";
+
+        const carData = {
+            buying: document.getElementById('buying').value,
+            maint: document.getElementById('maint').value,
+            doors: document.getElementById('doors').value,
+            persons: document.getElementById('persons').value,
+            lug_boot: document.getElementById('lug_boot').value,
+            safety: document.getElementById('safety').value
+        };
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(carData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.result) {
+                resultDiv.style.borderColor = "#27ae60";
+                resultDiv.style.color = "#27ae60";
+                resultDiv.innerHTML = "Ocena modelu AI:<br><span style='font-size: 1.5em;'>" + data.result + "</span>";
+            } else {
+                throw new Error(data.error);
+            }
+        } catch (err) {
+            resultDiv.style.borderColor = "#e74c3c";
+            resultDiv.style.color = "#e74c3c";
+            resultDiv.innerText = "Błąd: Upewnij się, że serwer Python (app.py) działa!";
+        }
+    };
+</script>
+
+</body>
+</html>
